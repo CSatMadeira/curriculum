@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CS Curriculum Planner — Madeira School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream:   #F5F1EB;
+    --ink:     #1A1612;
+    --rust:    #B84B2A;
+    --sage:    #4A6741;
+    --slate:   #3B4A5A;
+    --gold:    #C8922A;
+    --border:  #D8D0C4;
+    --muted:   #8A8178;
+    --surface: #EFEBE4;
+    --white:   #FDFAF6;
+
+    --c-variables:    #E6F1FB; --c-variables-ink:    #0C447C;
+    --c-input:        #EAF3DE; --c-input-ink:        #27500A;
+    --c-conditionals: #FAEEDA; --c-conditionals-ink: #633806;
+    --c-loops:        #FBEAF0; --c-loops-ink:        #72243E;
+    --c-lists:        #E1F5EE; --c-lists-ink:        #085041;
+    --c-functions:    #EEEDFE; --c-functions-ink:    #3C3489;
+    --c-naming:       #F1EFE8; --c-naming-ink:       #444441;
+    --c-nested:       #FAECE7; --c-nested-ink:       #712B13;
+    --c-dicts:        #E6F1FB; --c-dicts-ink:        #0C447C;
+    --c-files:        #EAF3DE; --c-files-ink:        #27500A;
+    --c-style:        #F1EFE8; --c-style-ink:        #444441;
+    --c-classes:      #EEEDFE; --c-classes-ink:      #3C3489;
+    --c-inheritance:  #E1F5EE; --c-inheritance-ink:  #085041;
+    --c-abstraction:  #FAEEDA; --c-abstraction-ink:  #633806;
+    --c-testing:      #FBEAF0; --c-testing-ink:      #72243E;
+
+    --t-assignment: #EEEDFE; --t-assignment-ink: #3C3489;
+    --t-slides:     #E6F1FB; --t-slides-ink:     #0C447C;
+    --t-practice:   #EAF3DE; --t-practice-ink:   #27500A;
+    --t-link:       #FAEEDA; --t-link-ink:       #633806;
+    --t-plan:       #F1EFE8; --t-plan-ink:       #444441;
+
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body:    'DM Sans', sans-serif;
+    --font-mono:    'DM Mono', monospace;
+    --radius:       6px;
+    --radius-lg:    10px;
+  }
+
+  html { font-size: 15px; }
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--rust);
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    line-height: 1.1;
+  }
+  header h1 span { color: var(--gold); font-style: italic; }
+  .header-meta {
+    text-align: right;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: #9A9188;
+    line-height: 1.8;
+  }
+
+  /* ── Save bar ── */
+  .save-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+  .save-indicator { transition: color .3s; }
+  .save-indicator.saved { color: var(--sage); }
+  .save-indicator.error { color: var(--rust); }
+  .reset-link {
+    margin-left: auto;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-size: 0.72rem;
+  }
+  .reset-link:hover { color: var(--rust); }
+
+  /* ── Tabs ── */
+  .tab-row {
+    padding: 0 40px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+  }
+  .tab {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 14px 22px 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    letter-spacing: .01em;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--rust); border-bottom-color: var(--rust); }
+
+  /* ── Main layout ── */
+  main { padding: 32px 40px; }
+  .course-panel { display: none; }
+  .course-panel.active { display: block; }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 272px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* ── Section labels ── */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* ── Calendar ── */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .week-label {
+    grid-column: 1 / -1;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 0 4px;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+  .week-label:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+  .cal-day {
+    min-height: 76px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    background: var(--white);
+    transition: border-color .15s, box-shadow .15s;
+    position: relative;
+  }
+  .cal-day:hover { border-color: #B8AFA6; }
+  .cal-day.drag-over { border-color: var(--slate); box-shadow: 0 0 0 2px rgba(59,74,90,.15); background: #EEF2F6; }
+  .cal-day.reset-day { background: var(--surface); border-style: dashed; border-color: var(--border); }
+  .day-num {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .reset-label { font-size: 0.65rem; color: var(--muted); font-style: italic; }
+  .day-chips { display: flex; flex-direction: column; gap: 2px; }
+  .day-chip {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.4;
+  }
+  .day-chip:active { cursor: grabbing; }
+  .chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72px; }
+  .chip-remove { opacity: 0; font-size: 0.6rem; cursor: pointer; margin-left: auto; flex-shrink: 0; line-height: 1; padding: 1px; }
+  .day-chip:hover .chip-remove { opacity: .5; }
+  .chip-remove:hover { opacity: 1 !important; }
+
+  /* ── Resource bank ── */
+  .bank-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    position: sticky;
+    top: 20px;
+  }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .filter-btn {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .12s;
+    letter-spacing: .03em;
+  }
+  .filter-btn:hover:not(.active) { background: var(--surface); color: var(--ink); }
+  .filter-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 420px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .resource-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    cursor: grab;
+    transition: border-color .12s, box-shadow .12s;
+  }
+  .resource-item:active { cursor: grabbing; }
+  .resource-item:hover { border-color: #B8AFA6; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .res-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .res-tags { display: flex; gap: 3px; flex-wrap: wrap; }
+  .res-tag {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    padding: 1px 6px;
+    border-radius: 10px;
+    letter-spacing: .02em;
+  }
+  .empty-state { font-size: 0.75rem; color: var(--muted); padding: 8px 0; font-style: italic; }
+
+  /* ── Add resource form ── */
+  .add-form {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .add-form input, .add-form select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+    transition: border-color .12s;
+  }
+  .add-form input:focus, .add-form select:focus { border-color: var(--slate); }
+  .add-form input::placeholder { color: var(--muted); }
+  .add-btn {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 8px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .add-btn:hover { background: var(--ink); color: var(--cream); }
+
+  /* ── Notes ── */
+  .notes-area {
+    margin-top: 18px;
+  }
+  .notes-area textarea {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--ink);
+    resize: vertical;
+    min-height: 64px;
+    outline: none;
+    transition: border-color .12s;
+    line-height: 1.6;
+  }
+  .notes-area textarea:focus { border-color: var(--slate); }
+  .notes-area textarea::placeholder { color: var(--muted); }
+
+  /* ── Seminar panel ── */
+  .seminar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .seminar-phase {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    background: var(--white);
+  }
+  .seminar-phase h3 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--rust);
+    margin-bottom: 8px;
+  }
+  .seminar-phase p { font-size: 0.8rem; color: #4A453F; line-height: 1.7; }
+  .seminar-note {
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    line-height: 1.7;
+    border-left: 3px solid var(--gold);
+  }
+
+  /* ── Concept & type color chips ── */
+  .concept-variables    { background: var(--c-variables);    color: var(--c-variables-ink); }
+  .concept-input        { background: var(--c-input);        color: var(--c-input-ink); }
+  .concept-conditionals { background: var(--c-conditionals); color: var(--c-conditionals-ink); }
+  .concept-loops        { background: var(--c-loops);        color: var(--c-loops-ink); }
+  .concept-lists        { background: var(--c-lists);        color: var(--c-lists-ink); }
+  .concept-functions    { background: var(--c-functions);    color: var(--c-functions-ink); }
+  .concept-naming       { background: var(--c-naming);       color: var(--c-naming-ink); }
+  .concept-nested       { background: var(--c-nested);       color: var(--c-nested-ink); }
+  .concept-dicts        { background: var(--c-dicts);        color: var(--c-dicts-ink); }
+  .concept-files        { background: var(--c-files);        color: var(--c-files-ink); }
+  .concept-style        { background: var(--c-style);        color: var(--c-style-ink); }
+  .concept-classes      { background: var(--c-classes);      color: var(--c-classes-ink); }
+  .concept-inheritance  { background: var(--c-inheritance);  color: var(--c-inheritance-ink); }
+  .concept-abstraction  { background: var(--c-abstraction);  color: var(--c-abstraction-ink); }
+  .concept-testing      { background: var(--c-testing);      color: var(--c-testing-ink); }
+  .type-assignment { background: var(--t-assignment); color: var(--t-assignment-ink); }
+  .type-slides     { background: var(--t-slides);     color: var(--t-slides-ink); }
+  .type-practice   { background: var(--t-practice);   color: var(--t-practice-ink); }
+  .type-link       { background: var(--t-link);       color: var(--t-link-ink); }
+  .type-plan       { background: var(--t-plan);       color: var(--t-plan-ink); }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 60px;
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CS at Madeira<br><span>Curriculum Planner</span></h1>
+  <div class="header-meta">
+    The Madeira School · McLean, VA<br>
+    CS1 → CS2 → CS3 → Seminar<br>
+    5 weeks · 25 days · 80 min/day
+  </div>
+</header>
+
+<div class="save-bar">
+  <span id="save-indicator" class="save-indicator">loading...</span>
+  <span class="reset-link" onclick="confirmReset()">reset all data</span>
+</div>
+
+<nav class="tab-row">
+  <button class="tab active" onclick="switchTab('cs1')">CS1 — Intro</button>
+  <button class="tab" onclick="switchTab('cs2')">CS2 — Intermediate</button>
+  <button class="tab" onclick="switchTab('cs3')">CS3 — Advanced</button>
+  <button class="tab" onclick="switchTab('seminar')">CS Seminar</button>
+</nav>
+
+<main>
+  <div id="cs1" class="course-panel active"></div>
+  <div id="cs2" class="course-panel"></div>
+  <div id="cs3" class="course-panel"></div>
+
+  <div id="seminar" class="course-panel">
+    <p class="eyebrow">CS Seminar — independent summative project</p>
+    <div class="seminar-grid">
+      <div class="seminar-phase">
+        <h3>Phase 1 — Discovery &amp; Framing</h3>
+        <p>Students identify interests from their Madeira experience and propose project ideas. Instructor facilitates brainstorming and feasibility conversations. Students submit a written project brief.</p>
+      </div>
+      <div class="seminar-phase">
+        <h3>Phase 2 — Stakeholder Research</h3>
+        <p>Students identify and interview at least two stakeholders. They synthesize findings into a needs analysis and refine their project scope. Design thinking prompts used throughout.</p>
+      </div>
+      <div class="seminar-phase">
+        <h3>Phase 3 — Engineering Design Cycle</h3>
+        <p>Iterative build sprints with peer review checkpoints. Students maintain an engineering log documenting decisions, pivots, and testing results. Weekly 1:1 progress conferences with instructor.</p>
+      </div>
+      <div class="seminar-phase">
+        <h3>Phase 4 — Portfolio &amp; Presentation</h3>
+        <p>Students complete a finished software product and a personal CS portfolio. Final presentations to a panel including at least one stakeholder. Written reflection on the engineering design cycle.</p>
+      </div>
+    </div>
+    <p class="seminar-note">This course is intentionally underdetermined — content emerges from enrolled students each year. The phases above are the stable structural scaffold. Specific technologies, domains, and products vary by cohort. Document individual cohort projects in Canvas rather than here.</p>
+  </div>
+</main>
+
+<footer>
+  <span>CSatMadeira · github.com/CSatMadeira</span>
+  <span>Data saved locally in this browser via localStorage</span>
+</footer>
+
+<script>
+const DEFAULTS = {
+  cs1: {
+    concepts: ['variables','input','conditionals','loops','lists','functions','naming'],
+    resources: [
+      { id:'r1',  title:'Variables & data types slides',           type:'slides',     concepts:['variables'] },
+      { id:'r2',  title:'User input practice problems',            type:'practice',   concepts:['input','variables'] },
+      { id:'r3',  title:'Conditionals daily plan',                 type:'plan',       concepts:['conditionals'] },
+      { id:'r4',  title:'w3schools Python basics',                 type:'link',       concepts:['variables','input'] },
+      { id:'r5',  title:'List methods practice',                   type:'practice',   concepts:['lists'] },
+      { id:'r6',  title:'Naming conventions slides',               type:'slides',     concepts:['naming'] },
+      { id:'r7',  title:'Loop tracing worksheet',                  type:'practice',   concepts:['loops'] },
+      { id:'r8',  title:'Blackjack v1 — variables & input',       type:'assignment', concepts:['variables','input'] },
+      { id:'r9',  title:'Blackjack v2 — conditionals & scoring',  type:'assignment', concepts:['conditionals','loops'] },
+      { id:'r10', title:'Blackjack v3 — lists & deck management', type:'assignment', concepts:['lists'] },
+      { id:'r11', title:'Blackjack v4 — refactor into functions', type:'assignment', concepts:['functions','naming'] },
+    ]
+  },
+  cs2: {
+    concepts: ['nested','dicts','files','style','lists'],
+    resources: [
+      { id:'r12', title:'Nested loops visualizer slides',    type:'slides',     concepts:['nested'] },
+      { id:'r13', title:'Multidimensional list assignment',  type:'assignment', concepts:['nested','lists'] },
+      { id:'r14', title:'Dictionary practice problems',      type:'practice',   concepts:['dicts'] },
+      { id:'r15', title:'File I/O daily plan',               type:'plan',       concepts:['files'] },
+      { id:'r16', title:'PEP 8 style guide reading',         type:'link',       concepts:['style'] },
+      { id:'r17', title:'Word frequency counter project',    type:'assignment', concepts:['dicts','files'] },
+      { id:'r18', title:'Grid traversal practice',           type:'practice',   concepts:['nested','lists'] },
+      { id:'r19', title:'Style guide refactor assignment',   type:'assignment', concepts:['style'] },
+    ]
+  },
+  cs3: {
+    concepts: ['classes','inheritance','abstraction','testing'],
+    resources: [
+      { id:'r20', title:'What is a class? intro slides',         type:'slides',     concepts:['classes'] },
+      { id:'r21', title:'Bank account class assignment',         type:'assignment', concepts:['classes'] },
+      { id:'r22', title:'Inheritance tree practice',             type:'practice',   concepts:['inheritance'] },
+      { id:'r23', title:'Animal kingdom OOP project',            type:'assignment', concepts:['classes','inheritance','abstraction'] },
+      { id:'r24', title:'Unittest intro daily plan',             type:'plan',       concepts:['testing'] },
+      { id:'r25', title:'Docstring & documentation assignment',  type:'assignment', concepts:['testing','abstraction'] },
+      { id:'r26', title:'Abstract class pattern slides',         type:'slides',     concepts:['abstraction','classes'] },
+      { id:'r27', title:'Real Python — OOP tutorial',            type:'link',       concepts:['classes','inheritance'] },
+    ]
+  }
+};
+
+const STORAGE_KEY = 'madeira-cs-curriculum-v1';
+let state = null;
+let saveTimer = null;
+let dragPayload = null;
+let currentTab = 'cs1';
+
+/* ── Storage ── */
+function defaultState() {
+  return {
+    cs1: { calendar:{}, resources: DEFAULTS.cs1.resources.map(r=>({...r})), notes:'', filter:'all' },
+    cs2: { calendar:{}, resources: DEFAULTS.cs2.resources.map(r=>({...r})), notes:'', filter:'all' },
+    cs3: { calendar:{}, resources: DEFAULTS.cs3.resources.map(r=>({...r})), notes:'', filter:'all' },
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) throw new Error('empty');
+    state = JSON.parse(raw);
+    setIndicator('all changes saved', 'saved');
+  } catch {
+    state = defaultState();
+    setIndicator('new curriculum — changes save automatically');
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    setIndicator('all changes saved', 'saved');
+  } catch {
+    setIndicator('save failed — storage may be full', 'error');
+  }
+}
+
+function scheduleSave() {
+  setIndicator('saving...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 600);
+}
+
+function setIndicator(msg, cls) {
+  const el = document.getElementById('save-indicator');
+  el.textContent = msg;
+  el.className = 'save-indicator' + (cls ? ' ' + cls : '');
+}
+
+function confirmReset() {
+  if (confirm('Reset all calendar layouts, added resources, and notes to defaults?\n\nThis cannot be undone.')) {
+    state = defaultState();
+    saveState();
+    renderCourse(currentTab);
+  }
+}
+
+/* ── Tabs ── */
+function switchTab(id) {
+  currentTab = id;
+  document.querySelectorAll('.tab').forEach((t,i) =>
+    t.classList.toggle('active', ['cs1','cs2','cs3','seminar'][i] === id));
+  document.querySelectorAll('.course-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id !== 'seminar') renderCourse(id);
+}
+
+/* ── Render course panel ── */
+function renderCourse(id) {
+  const el = document.getElementById(id);
+  const concepts = DEFAULTS[id].concepts;
+  el.innerHTML = `
+    <div class="panel-grid">
+      <div>
+        <p class="eyebrow">25-day mod calendar — drag resources from the bank onto any day</p>
+        <div class="cal-grid" id="cal-${id}"></div>
+        <div class="notes-area">
+          <textarea
+            placeholder="Instructor notes — rationale, pacing decisions, things still in flux, advice for your successor..."
+            onchange="state['${id}'].notes=this.value; scheduleSave()"
+          >${state[id].notes}</textarea>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">Resource bank</p>
+        <div class="bank-wrap">
+          <div class="filter-row" id="filters-${id}"></div>
+          <div class="resource-list" id="resources-${id}"></div>
+          <div class="add-form">
+            <input type="text" id="new-title-${id}" placeholder="Resource title..." />
+            <select id="new-type-${id}">
+              <option value="assignment">Programming assignment</option>
+              <option value="slides">Slides / PowerPoint</option>
+              <option value="practice">Practice problems</option>
+              <option value="link">External link</option>
+              <option value="plan">Daily plan</option>
+            </select>
+            <select id="new-concept-${id}">
+              ${concepts.map(c=>`<option value="${c}">${c}</option>`).join('')}
+            </select>
+            <button class="add-btn" onclick="addResource('${id}')">+ add resource</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderCalendar(id);
+  renderFilters(id);
+  renderResources(id);
+}
+
+/* ── Calendar ── */
+function renderCalendar(id) {
+  const s = state[id];
+  const grid = document.getElementById('cal-'+id);
+  grid.innerHTML = '';
+  for (let w = 1; w <= 5; w++) {
+    const wl = document.createElement('div');
+    wl.className = 'week-label';
+    wl.textContent = 'Week ' + w;
+    grid.appendChild(wl);
+    for (let d = 1; d <= 5; d++) {
+      const dayNum = (w-1)*5 + d;
+      const isReset = dayNum === 25;
+      const cell = document.createElement('div');
+      cell.className = 'cal-day' + (isReset ? ' reset-day' : '');
+      const items = s.calendar[dayNum] || [];
+      const chipsHTML = items.map(r =>
+        `<div class="day-chip type-${r.type}" draggable="true"
+            ondragstart="onChipDrag(event,'${id}',${dayNum},'${r.id}')"
+            title="${r.title}">
+          <span class="chip-text">${r.title}</span>
+          <span class="chip-remove" onclick="removeFromDay('${id}',${dayNum},'${r.id}')">✕</span>
+        </div>`
+      ).join('');
+      cell.innerHTML =
+        `<div class="day-num">Day ${dayNum}${isReset ? ' · reset' : ''}</div>` +
+        (isReset && !items.length ? `<div class="reset-label">mod wrap-up</div>` : '') +
+        `<div class="day-chips">${chipsHTML}</div>`;
+      if (!isReset) {
+        cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drag-over'); });
+        cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+        cell.addEventListener('drop', e => { e.preventDefault(); cell.classList.remove('drag-over'); dropOnDay(id, dayNum); });
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+
+/* ── Filters ── */
+function renderFilters(id) {
+  const s = state[id];
+  const el = document.getElementById('filters-'+id);
+  const opts = [
+    {val:'all', label:'all'},
+    ...DEFAULTS[id].concepts.map(c=>({val:c, label:c})),
+    ...['assignment','slides','practice','link','plan'].map(t=>({val:t, label:t}))
+  ];
+  el.innerHTML = opts.map(o =>
+    `<button class="filter-btn${s.filter===o.val?' active':''}" onclick="setFilter('${id}','${o.val}')">${o.label}</button>`
+  ).join('');
+}
+
+/* ── Resources ── */
+function renderResources(id) {
+  const s = state[id];
+  const el = document.getElementById('resources-'+id);
+  const list = s.filter === 'all' ? s.resources
+    : s.resources.filter(r => r.concepts.includes(s.filter) || r.type === s.filter);
+  if (!list.length) {
+    el.innerHTML = `<p class="empty-state">No resources match this filter.</p>`;
+    return;
+  }
+  el.innerHTML = list.map(r => `
+    <div class="resource-item" draggable="true"
+        ondragstart="onResourceDrag(event,'${id}','${r.id}')"
+        title="Drag onto a calendar day">
+      <div class="res-title">${r.title}</div>
+      <div class="res-tags">
+        <span class="res-tag type-${r.type}">${r.type}</span>
+        ${r.concepts.map(c=>`<span class="res-tag concept-${c}">${c}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function setFilter(id, val) {
+  state[id].filter = val;
+  renderFilters(id);
+  renderResources(id);
+}
+
+/* ── Drag & drop ── */
+function onResourceDrag(e, id, resourceId) {
+  dragPayload = { kind:'resource', courseId:id, resourceId };
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function onChipDrag(e, id, dayNum, resourceId) {
+  dragPayload = { kind:'chip', courseId:id, dayNum, resourceId };
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function dropOnDay(id, dayNum) {
+  if (!dragPayload) return;
+  if (dragPayload.kind === 'resource') {
+    const r = state[id].resources.find(x => x.id === dragPayload.resourceId);
+    if (!r) return;
+    if (!state[id].calendar[dayNum]) state[id].calendar[dayNum] = [];
+    if (!state[id].calendar[dayNum].find(x => x.id === r.id))
+      state[id].calendar[dayNum].push({...r});
+  } else if (dragPayload.kind === 'chip') {
+    const from = dragPayload.dayNum;
+    const r = (state[id].calendar[from]||[]).find(x => x.id === dragPayload.resourceId);
+    if (!r) return;
+    state[id].calendar[from] = state[id].calendar[from].filter(x => x.id !== dragPayload.resourceId);
+    if (!state[id].calendar[dayNum]) state[id].calendar[dayNum] = [];
+    if (!state[id].calendar[dayNum].find(x => x.id === r.id))
+      state[id].calendar[dayNum].push({...r});
+  }
+  dragPayload = null;
+  renderCalendar(id);
+  scheduleSave();
+}
+
+function removeFromDay(id, dayNum, resourceId) {
+  state[id].calendar[dayNum] = (state[id].calendar[dayNum]||[]).filter(x => x.id !== resourceId);
+  renderCalendar(id);
+  scheduleSave();
+}
+
+function addResource(id) {
+  const title   = document.getElementById('new-title-'+id).value.trim();
+  const type    = document.getElementById('new-type-'+id).value;
+  const concept = document.getElementById('new-concept-'+id).value;
+  if (!title) return;
+  const r = { id:'r'+Date.now(), title, type, concepts:[concept] };
+  state[id].resources.push(r);
+  document.getElementById('new-title-'+id).value = '';
+  renderResources(id);
+  scheduleSave();
+}
+
+/* ── Boot ── */
+loadState();
+renderCourse('cs1');
+</script>
+</body>
+</html>
